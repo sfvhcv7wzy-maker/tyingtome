@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Corazón animado</title>
+<meta name="claude:search" content="Corazón animado en 3D hecho de miles de partículas brillantes. Las partículas cian salen del suelo, suben en espiral y forman un corazón azul y blanco que late sobre un cielo estrellado. Gira solo y también se puede girar arrastrando. Un hilo rojo brillante, el hilo rojo del destino, lo rodea en espiral con una luz que lo recorre. Al tocar el corazón, un hilo rojo con mensajes tiernos se enreda por toda la pantalla, se estira al arrastrarlo y escribe «te quiero mucho»; al tocar lo escrito aparece un pergamino chino grande con una carta de amor, una frase en chino y un botón a una canción de Taylor Swift. De fondo hay hilos rojos y dorados entrelazados, dragones chinos, estrellas y besos. Parecido a los corazones animados en HTML para dedicar que circulan en TikTok.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Great+Vibes&family=Ma+Shan+Zheng&display=swap">
+<style>
+:root{--bg:#02040a;--hint:#93c5fd;--thread:#fda4af;--wine:#14030b;--paper:#fdeede;--ink:#5a1a28;--red:#ff2a55;--gold:#d4af37;--crimson:#9b0f22;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;
+background:radial-gradient(60% 40% at 25% 85%,rgba(20,60,160,.45),transparent),radial-gradient(50% 35% at 80% 18%,rgba(40,30,130,.5),transparent),var(--bg)}
+canvas{position:fixed;inset:0;display:block}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);text-align:center;color:var(--hint);font:400 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;opacity:.75;transition:opacity 1.2s;pointer-events:none}
+#hint.off{opacity:0}
+#cap{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);padding:0 24px;text-align:center;color:var(--thread);font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;pointer-events:none}
+#ov{position:fixed;inset:0;z-index:5;background:radial-gradient(70% 55% at 50% 30%,#4a0d20,var(--wine) 75%);opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s;touch-action:none}
+#ov.on{opacity:1;visibility:visible;transition:opacity .8s}
+#tc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#deco{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s}
+#ov.deco #deco{opacity:1}
+.dr{position:absolute;left:50%;width:min(100vw,720px);height:60px;transform:translateX(-50%);animation:sway 6s ease-in-out infinite}
+.dr.dt{top:calc(env(safe-area-inset-top,0px) + 6px)}
+.dr.db{bottom:calc(env(safe-area-inset-bottom,0px) + 2px);animation-delay:-3s}
+@keyframes sway{50%{transform:translateX(-50%) translateY(4px)}}
+#fx i{position:absolute;font-style:normal;color:var(--gold);line-height:1;animation:tw 3.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25;transform:scale(.8) translateY(-6px)}}
+#t2{position:absolute;top:calc(env(safe-area-inset-top,0px) + 26px);left:0;right:0;text-align:center;font:400 38px/1.2 "Great Vibes","Snell Roundhand",cursive;color:#fbe8ea;pointer-events:none;transition:opacity 1s}
+#t2.out{opacity:0}
+#step{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);text-align:center;font:italic 500 24px/1.3 "Cormorant Garamond",Georgia,serif;color:#f3c6cc;pointer-events:none;opacity:0;transition:opacity .5s}
+#x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fbe8ea;font:300 28px/1 system-ui,sans-serif;cursor:pointer;z-index:4}
+#x:focus-visible,#hbtn:focus-visible,#tbtn:focus-visible,#spot:focus-visible{outline:2px solid #fbe8ea;outline-offset:3px}
+#hbtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translateX(-50%);display:none;padding:10px 18px;border:1px solid #fbe8ea;border-radius:22px;background:rgba(0,0,0,.45);color:#fbe8ea;font:500 16px system-ui,sans-serif;opacity:0;pointer-events:none}
+#hbtn:focus-visible{opacity:1}
+#tbtn{position:fixed;display:none;z-index:3;background:transparent;border:0;border-radius:16px;cursor:pointer}
+#stage{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);bottom:calc(env(safe-area-inset-bottom,0px) + 62px);width:min(92vw,560px);transform:translateX(-50%);pointer-events:none}
+#scroll{position:absolute;inset:0;opacity:0;transform:scale(.9);pointer-events:none;transition:opacity .7s,transform .7s}
+#scroll.show{opacity:1;transform:none;pointer-events:auto}
+.rod{position:relative;height:26px;margin:0 -8px;border-radius:13px;background:linear-gradient(#3a3a3a,#0c0c0c 55%,#000);box-shadow:0 6px 16px rgba(0,0,0,.55);z-index:2}
+.rod::before,.rod::after{content:"";position:absolute;top:-3px;bottom:-3px;width:16px;border-radius:8px;background:linear-gradient(#f9e594,var(--gold) 50%,#8d6b0f)}
+.rod::before{left:-6px}
+.rod::after{right:-6px}
+#paper{position:relative;height:0;overflow:hidden;margin:0 4px;background:var(--crimson);transition:height 1.8s cubic-bezier(.2,.7,.2,1);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+#scroll.open #paper{height:var(--ph)}
+#inner{position:absolute;inset:12px 14px;overflow:hidden;background:#fbefd0 repeating-linear-gradient(0deg,rgba(140,100,40,.045) 0 1px,transparent 1px 3px);box-shadow:0 0 0 2px var(--gold),inset 0 16px 14px -14px rgba(0,0,0,.35),inset 0 -16px 14px -14px rgba(0,0,0,.35);touch-action:pan-y}
+#scroll.read #inner{overflow-y:auto}
+#letter{padding:26px 24px 34px}
+#para{font:400 42px/1.1 "Great Vibes","Snell Roundhand",cursive;color:var(--crimson);margin-bottom:14px}
+#lbody p,#cn,#song{opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}
+#lbody p.in,#cn.in,#song.in{opacity:1;transform:none}
+#lbody p{margin:0 0 14px;font:500 19px/1.55 "Cormorant Garamond",Georgia,serif;color:#2b1a14}
+#lbody .sig{text-align:right;font-style:italic;margin-bottom:4px}
+#cn{margin-top:22px;padding-top:18px;border-top:1px solid var(--gold);text-align:center}
+#hz{font:400 34px/1.3 "Ma Shan Zheng","KaiTi","STKaiti",serif;color:#111;white-space:nowrap}
+#py,#es{font:italic 500 17px/1.4 "Cormorant Garamond",Georgia,serif}
+#py{color:var(--crimson)}
+#es{color:var(--ink)}
+#seal{display:inline-block;margin-top:12px;width:48px;height:48px;border-radius:4px;background:var(--crimson);color:#fbefd0;font:400 34px/48px "Ma Shan Zheng","KaiTi",serif;transform:rotate(-4deg)}
+#song{margin-top:26px;text-align:center}
+#spot{display:inline-block;padding:11px 28px;border-radius:24px;background:var(--crimson);color:#fbefd0;border:1px solid var(--gold);font:600 16px system-ui,sans-serif;letter-spacing:.02em;text-decoration:none}
+@media (prefers-reduced-motion:reduce){#paper,#scroll,#lbody p,#cn,#song{transition:none}.dr,#fx i{animation:none}}
+</style>
+</head>
+<body>
+<div id="hint">Arrastra para girarlo y toca el corazón</div>
+<div id="cap">Dicen que un hilo rojo invisible une a las personas que están destinadas a encontrarse.</div>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Carta del hilo rojo">
+  <canvas id="tc"></canvas>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="drg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 34C18 6 34 44 52 24S86 6 104 22" stroke="#d4af37" stroke-width="6"/>
+    <path d="M4 34C18 6 34 44 52 24S86 6 104 22" stroke="#9b0f22" stroke-width="2" stroke-dasharray="0 6"/>
+    <path d="M40 31l-4 9M40 31l1 10M40 31l5 8M82 14l-3-9M82 14l2-10M82 14l5-8" stroke="#d4af37" stroke-width="2"/>
+    <path d="M104 22c6-9 16-10 24-4-2 7-12 10-24 4z" fill="#d4af37" stroke="#8d6b0f" stroke-width="1.5"/>
+    <circle cx="116" cy="17" r="1.8" fill="#9b0f22" stroke="none"/>
+    <path d="M110 14l-4-9M115 12l1-9M126 22c8 2 14 8 22 4M124 24c6 6 10 12 18 12" stroke="#d4af37" stroke-width="1.6"/>
+    <circle cx="152" cy="16" r="6" fill="#ff2a55" fill-opacity=".85" stroke="#d4af37" stroke-width="1.5"/>
+    <path d="M28 14c-3-6 3-9 6-6M60 40c-3 5 3 7 6 4" stroke="#d4af37" stroke-opacity=".6" stroke-width="1.4"/>
+  </g></defs></svg>
+  <div id="deco" aria-hidden="true">
+    <svg class="dr dt" viewBox="0 0 330 46">
+      <use href="#drg" x="-9"/>
+      <g transform="translate(330 0) scale(-1 1)"><use href="#drg" x="-9"/></g>
+      <text x="165" y="31" text-anchor="middle" font-size="24" fill="#ff2a55" font-family="Ma Shan Zheng, KaiTi, serif">囍</text>
+      <text x="14" y="12" font-size="11" fill="#d4af37">✦</text><text x="312" y="40" font-size="11" fill="#d4af37">✦</text>
+    </svg>
+    <svg class="dr db" viewBox="0 0 330 46">
+      <use href="#drg" x="-9"/>
+      <g transform="translate(330 0) scale(-1 1)"><use href="#drg" x="-9"/></g>
+      <text x="165" y="31" text-anchor="middle" font-size="24" fill="#ff2a55" font-family="Ma Shan Zheng, KaiTi, serif">囍</text>
+      <text x="14" y="12" font-size="11" fill="#d4af37">✦</text><text x="312" y="40" font-size="11" fill="#d4af37">✦</text>
+    </svg>
+    <div id="fx"></div>
+  </div>
+  <div id="t2" class="out">Estira el hilo</div>
+  <div id="step"></div>
+  <button id="x" aria-label="Cerrar">×</button>
+  <button id="hbtn">Estirar el hilo</button>
+  <button id="tbtn" aria-label="Tocar el mensaje: te quiero mucho"></button>
+  <div id="stage">
+    <div id="scroll">
+      <div class="rod"></div>
+      <div id="paper"><div id="inner"><div id="letter">
+        <div id="para"></div>
+        <div id="lbody"></div>
+        <div id="cn">
+          <div id="hz" lang="zh-Hans">亲爱的，我好爱你</div>
+          <div id="py">Qīn’ài de, wǒ hǎo ài nǐ</div>
+          <div id="es">te quiero mucho, mi amor</div>
+          <div id="seal" lang="zh-Hans">缘</div>
+        </div>
+        <div id="song"><a id="spot" href="https://open.spotify.com/search/invisible%20string%20taylor%20swift" target="_blank" rel="noopener noreferrer" aria-label="Escuchar Invisible String, de Taylor Swift, en Spotify">♪ toca aquí</a></div>
+      </div></div></div>
+      <div class="rod"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const hint = document.getElementById('hint');
+  if (typeof THREE === 'undefined') { hint.textContent = 'No se pudo cargar la animación.'; return; }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ alpha: true }); }
+  catch (e) { hint.textContent = 'Este navegador no puede mostrar la animación.'; return; }
+  renderer.setClearColor(0x000000, 0);
+  document.body.appendChild(renderer.domElement);
+
+  const FOV = 50, TAN = Math.tan(FOV * Math.PI / 360);
+  const scene = new THREE.Scene(), world = new THREE.Group();
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 300);
+  scene.add(world);
+
+  const VERT = `
+    attribute vec3 aCol; attribute float aSize; attribute float aPh;
+    uniform float uTime; uniform float uScale;
+    varying vec3 vC; varying float vT;
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = aSize * uScale / -mv.z;
+      vC = aCol; vT = .5 + .5 * sin(uTime * (2. + aPh) + aPh * 40.);
+    }`;
+  const FRAG = `
+    varying vec3 vC; varying float vT;
+    void main(){
+      float d = length(gl_PointCoord - .5);
+      if (d > .5) discard;
+      float a = 1. - smoothstep(0., .5, d); a *= a;
+      gl_FragColor = vec4(vC * (.55 + .45 * vT), a);
+    }`;
+  const uniforms = { uTime: { value: 0 }, uScale: { value: 800 } };
+
+  function makePoints(n) {
+    const g = new THREE.BufferGeometry();
+    const o = { g, pos: new Float32Array(n * 3), col: new Float32Array(n * 3), size: new Float32Array(n), ph: new Float32Array(n) };
+    g.setAttribute('position', new THREE.BufferAttribute(o.pos, 3));
+    g.setAttribute('aCol', new THREE.BufferAttribute(o.col, 3));
+    g.setAttribute('aSize', new THREE.BufferAttribute(o.size, 1));
+    g.setAttribute('aPh', new THREE.BufferAttribute(o.ph, 1));
+    o.p = new THREE.Points(g, new THREE.ShaderMaterial({
+      uniforms, vertexShader: VERT, fragmentShader: FRAG,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    o.p.frustumCulled = false;
+    return o;
+  }
+
+  const R = Math.random, bell = () => (R() + R() + R()) / 1.5 - 1;
+  const heartPt = t => [16 * Math.pow(Math.sin(t), 3),
+    13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)];
+
+  // Estrellas
+  const ST = makePoints(900);
+  for (let i = 0; i < 900; i++) {
+    const r = 80 + R() * 60, th = R() * 6.283, ph = Math.acos(2 * R() - 1), s = 0.3 + 0.7 * R();
+    ST.pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), -Math.abs(r * Math.sin(ph) * Math.sin(th))], i * 3);
+    ST.col.set([0.6 * s, 0.8 * s, s], i * 3);
+    ST.size[i] = 0.1 + R() * 0.25; ST.ph[i] = R();
+  }
+  scene.add(ST.p);
+
+  // Partículas del corazón
+  const N = innerWidth < 600 ? 3500 : 6000, GY = -10, CYC = reduce ? 0.04 : 0.1;
+  const CY = [[.40, .90, 1], [.13, .83, .93], [.55, .95, 1]], WH = [[.92, .97, 1], [.62, .78, 1], [.75, .92, 1]];
+  const gx = new Float32Array(N), gz = new Float32Array(N), gy = new Float32Array(N);
+  const tx = new Float32Array(N), ty = new Float32Array(N), tz = new Float32Array(N);
+  const off = new Float32Array(N), sw = new Float32Array(N);
+  const cg = new Float32Array(N * 3), ct = new Float32Array(N * 3);
+  const H = makePoints(N);
+  for (let i = 0; i < N; i++) {
+    gx[i] = bell(); gz[i] = bell(); gy[i] = R() * 0.5;
+    const r = R() < 0.6 ? 1 - R() * 0.06 : Math.sqrt(R()), h = heartPt(R() * 6.283);
+    tx[i] = h[0] * 0.42 * r; ty[i] = h[1] * 0.42 * r + 5.5; tz[i] = (R() - 0.5) * 3 * r;
+    off[i] = R(); sw[i] = (R() < 0.5 ? -1 : 1) * (0.4 + R() * 0.6);
+    cg.set(CY[R() * 3 | 0], i * 3); ct.set(WH[R() * 3 | 0], i * 3);
+    H.size[i] = 0.07 + R() * 0.13; H.ph[i] = R();
+  }
+  world.add(H.p);
+
+  // Hilo rojo del destino: espiral alrededor del corazón con una luz que viaja por él
+  const TH = new THREE.Group(); world.add(TH);
+  const pts = [[-19, GY + 0.4, 0], [-14, -8.5, 5], [-12, -5, 2]];
+  for (let k = 0; k <= 18; k++) {
+    const s = k / 18, a = Math.PI + s * Math.PI * 5, r = 8 + 1.6 * Math.sin(s * Math.PI);
+    pts.push([r * Math.cos(a), -1 + s * 11, r * Math.sin(a)]);
+  }
+  pts.push([14, 7, -3], [17, 0, 3], [14, -6, 6], [8, -9, 5], [5, -9.6, 2]);
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+  const M = innerWidth < 600 ? 1600 : 2600, TS = new Float32Array(M), TR = makePoints(M);
+  for (let i = 0; i < M; i++) {
+    const s = Math.min(1, (i + R()) / M), c = curve.getPointAt(s);
+    TS[i] = s;
+    TR.pos.set([c.x + (R() - 0.5) * 0.18, c.y + (R() - 0.5) * 0.18, c.z + (R() - 0.5) * 0.18], i * 3);
+    TR.size[i] = 0.07 + R() * 0.1; TR.ph[i] = R();
+  }
+  TH.add(TR.p);
+  function updateThread(t) {
+    const reveal = Math.min(1.2, t / 6), C = TR.col;
+    for (let i = 0; i < M; i++) {
+      const s = TS[i], on = Math.min(1, Math.max(0, (reveal - s) * 12));
+      const wave = Math.pow(Math.max(0, Math.sin((s * 4 - t * 0.3) * 6.283)), 4), b = on * (0.5 + 0.9 * wave);
+      C[i * 3] = b; C[i * 3 + 1] = (0.16 + 0.35 * wave) * b; C[i * 3 + 2] = (0.22 + 0.2 * wave) * b;
+    }
+    TR.g.attributes.aCol.needsUpdate = true;
+  }
+
+  let spread = 16, kick = 0;
+  function update(t) {
+    const pm = 1 + (reduce ? 0 : Math.pow(Math.sin(t * 3.2) * 0.5 + 0.5, 6) * 0.06) + kick * 0.08;
+    const P = H.pos, C = H.col;
+    for (let i = 0; i < N; i++) {
+      const u = (t * CYC + off[i]) % 1;
+      const hx = tx[i] * pm, hy = 5.5 + (ty[i] - 5.5) * pm, hz = tz[i] * pm;
+      const wx = gx[i] * spread, wz = gz[i] * spread * 0.45, wy = GY + gy[i];
+      let x, y, z, b, k;
+      if (u < 0.08) { x = wx; y = wy; z = wz; b = 0.75 * Math.min(1, u / 0.04); k = 0; }
+      else if (u < 0.48) {
+        const e = (u - 0.08) / 0.4, w = (1 - e) * (1 - e), v = e * e;
+        const a = e * 12.566 * sw[i], s = Math.sin(Math.PI * e) * 1.1 * Math.abs(sw[i]);
+        x = wx * w + hx * v + Math.cos(a) * s; z = wz * w + hz * v + Math.sin(a) * s;
+        y = wy + (hy - wy) * (1 - Math.pow(1 - e, 3)); b = 0.9; k = e * e * (3 - 2 * e);
+      } else if (u < 0.9) {
+        const j = H.ph[i] * 40 + t * 1.4;
+        x = hx + Math.sin(j) * 0.1; y = hy + Math.cos(j * 1.1) * 0.1; z = hz + Math.sin(j * 0.9) * 0.1; b = 1; k = 1;
+      } else {
+        const f = (u - 0.9) / 0.1, q = f * f;
+        x = hx + (wx - hx) * q; y = hy + (wy - hy) * q; z = hz + (wz - hz) * q; b = 1 - f; k = 1;
+      }
+      P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+      for (let c = 0; c < 3; c++) C[i * 3 + c] = (cg[i * 3 + c] + (ct[i * 3 + c] - cg[i * 3 + c]) * k) * b;
+    }
+    H.g.attributes.position.needsUpdate = true;
+    H.g.attributes.aCol.needsUpdate = true;
+  }
+
+  function resize() {
+    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h);
+    camera.aspect = w / h;
+    const dist = Math.max(36, 21 / (2 * TAN * camera.aspect));
+    camera.position.set(0, 2, dist); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+    uniforms.uScale.value = h * dpr / (2 * TAN);
+    spread = Math.min(22, 2 * TAN * dist * camera.aspect * 0.45);
+  }
+
+  let extra = 0, drag = false, lastX = 0, down = { x: 0, y: 0, t: 0 };
+  const SPIN = reduce ? 0.12 : 0.5;
+  const t0 = performance.now();
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    uniforms.uTime.value = t; kick *= 0.94;
+    update(t);
+    updateThread(t);
+    world.rotation.y = t * SPIN + extra; TH.rotation.y = reduce ? 0 : -t * 0.25; ST.p.rotation.y = t * 0.01;
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener('pointermove', e => { if (drag) { extra += (e.clientX - lastX) * 0.012; lastX = e.clientX; } });
+  addEventListener('pointerup', e => {
+    const was = drag; drag = false;
+    if (!was || window.letterOpen) return;
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || performance.now() - down.t > 500) return;
+    const v = new THREE.Vector3(0, 5.5, 0).project(camera);
+    const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
+    const rad = 8 * innerHeight / (2 * TAN * camera.position.z);
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) < rad && window.openLetter) window.openLetter();
+  });
+  addEventListener('pointercancel', () => { drag = false; });
+  addEventListener('pointerdown', e => {
+    if (window.letterOpen) return;
+    kick = 1; drag = true; lastX = e.clientX; down = { x: e.clientX, y: e.clientY, t: performance.now() };
+    hint.classList.add('off');
+  });
+  addEventListener('resize', resize);
+  setTimeout(() => hint.classList.add('off'), 7000);
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script>
+(function () {
+  // Edita aquí el texto de la carta
+  const LETTER = {
+    para: 'pa’ mi amorcito',
+    texto: [
+      'Siempre me he preguntado cómo es que conectamos tan rápido, cómo nuestros caminos se cruzaron de forma tan perfecta, cuáles fueron esas situaciones que vivimos y nos forjaron para ser la persona perfecta la una para la otra, cómo es posible que nosotras encajemos tan perfecto, y es que son tantas preguntas, mi amor, que solo hay una respuesta.',
+      'Existe una antigua leyenda de origen chino que habla de un hilo rojo invisible que conecta a las personas destinadas a encontrarse, se dice que Yue Lao, conocido como el anciano bajo la luna, es quien une a estas personas mediante un hilo que ata sus destinos, con el tiempo, esta creencia también llegó a Japón, donde se conoce como Akai Ito.',
+      'Según esta leyenda, el hilo puede estirarse, enredarse y recorrer caminos que parecen interminables, pero jamás se rompe, puede que las personas tarden en encontrarse, que sus vidas tomen direcciones diferentes o que tengan que atravesar muchas circunstancias antes de coincidir, pero, si están destinadas a encontrarse, tarde o temprano sus caminos se cruzarán.',
+      'Y no sabes cuánto me gusta pensar en esto cuando pienso en ti, mi amorcito.',
+      'A veces me detengo a pensar en todas las cosas que tuvieron que suceder para que nuestras vidas coincidieran, en cada decisión, cada momento, cada pequeño acontecimiento que, aunque en su momento pareciera insignificante, terminó formando parte de nuestra historia, ¿cuántas cosas tuvieron que pasar para que hoy pueda llamarte mi mujer preciosa? ¿Cuántos caminos tuvimos que recorrer para terminar encontrándonos?',
+      'Me cuesta creer que algo tan bonito pueda reducirse a una simple casualidad, quizás había algo mucho más grande moviendo las piezas desde antes de que supiéramos de la existencia de la otra, quizás nuestros caminos ya estaban conectados y nosotras simplemente estábamos viviendo las partes de nuestra historia que todavía no nos habían llevado a conocernos.',
+      'Mi blanquita perico, si pudiera ver nuestro hilo rojo, me gustaría imaginarlo lleno de pequeños nudos que representaran cada coincidencia, cada conversación, cada sonrisa y cada instante que nos ha acercado, porque no solamente quiero creer en el momento en que dos personas se encuentran, también quiero creer en todo lo que sucede después de ese encuentro.',
+      'Quiero que sepas, preciosa, que mi promesa es cuidar nuestro hilo, no dejaré que los días difíciles me hagan olvidar lo bonito de coincidir contigo, tendré paciencia con sus nudos, aprenderé a comprender sus vueltas y recordaré que las cosas que verdaderamente importan también necesitan cuidado.',
+      'Y para serte sincera, mami, nuestro hilo se puede estirar muchisisisisísimo, incluso cuando la vida nos lleve por caminos diferentes, puede enredarse cuando existan confusiones o malentendidos, hacerse nudos cuando las cosas se compliquen y necesitemos paciencia para resolverlas, torcerse cuando nuestros planes no salgan como esperábamos y aflojarse cuando necesitemos espacio para respirar, crecer y encontrarnos individualmente, puede atravesar tormentas cuando lleguen los días difíciles, quedar oculto cuando no logremos ver con claridad aquello que nos une, acumular nudos con cada experiencia que tengamos que aprender a superar e incluso rozar otros caminos, porque ambas tenemos vidas, decisiones y experiencias propias, pero ¿sabes qué es lo más bonito, mi amorcito? Que ninguna de esas cosas significa que tenga que romperse, porque estar destinadas a coincidir no significa que todo será perfecto, sino que, incluso con todas las vueltas que pueda dar la vida, nuestro encuentro seguirá teniendo un lugar especial en nuestra historia, porque si algo me gusta de esta leyenda es que no promete caminos fáciles, promete que hay conexiones que ni el tiempo, ni las circunstancias ni las vueltas de la vida pueden deshacer.',
+      'Mi niñita, no puedo conocer todos los caminos que nos esperan, pero me hace ilusión pensar que todavía nos quedan muchísimas páginas por escribir, quiero seguir encontrándote en los pequeños detalles, en las conversaciones, en las risas y hasta en esos días en los que lo único que necesitamos es hacernos compañía.',
+      'Mi amor, mi cariño, mi babysita, si algún día dudas de lo especial que es nuestro encuentro, quiero que recuerdes esta leyenda y pienses en nosotras, entre millones de personas, entre tantos lugares y tantas posibilidades, nuestras vidas encontraron la manera de coincidir.',
+      'Y si me preguntaran qué parte de esta historia quiero conservar para siempre, elegiría precisamente esa, la posibilidad de que nunca hayamos sido una casualidad.',
+      'Quizás no fue casualidad encontrarte, mi amorcito, quizás, desde mucho antes de conocernos, ya estábamos destinadas a coincidir, tq🐮 mami, gracias por existir.'
+    ],
+    firma: ['Con todo mi cariño,', 'Tu cariñito Bibi.']
+  };
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const ov = $('ov'), stage = $('stage'), scroll = $('scroll'), inner = $('inner'), letter = $('letter'), lb = $('lbody'),
+    cv = $('tc'), c = cv.getContext('2d'), title = $('t2'), step = $('step'), tbtn = $('tbtn'), hbtn = $('hbtn');
+  const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x);
+
+  // Letras del hilo: trazos de una sola línea (y negativo = hacia arriba)
+  const GL = {
+    t: { p: [[3, -24], [3.5, -14], [4, -6], [7, 0], [12, -3], [14, -8]], a: 16, x: [[[-2, -15], [11, -16]]] },
+    e: { p: [[0, -5], [5, -11], [10, -9], [4, -6], [3, -1], [9, -1], [14, -6]], a: 16 },
+    q: { p: [[0, -5], [5, -11], [11, -8], [9, -2], [3, -3], [6, -9], [12, -12], [12, -2], [12, 8], [16, 10], [19, -4]], a: 21 },
+    u: { p: [[0, -12], [1, -4], [5, 0], [10, -5], [11, -12], [12, -4], [15, -1], [19, -6]], a: 20 },
+    i: { p: [[0, -12], [1, -4], [4, -1], [8, -6]], a: 10, x: [[[1, -19], [1.8, -19.8]]] },
+    r: { p: [[0, -12], [1, -2], [2, -9], [5, -12], [8, -11], [10, -8]], a: 12 },
+    o: { p: [[0, -6], [5, -12], [11, -8], [9, -1], [3, -1], [1, -7], [6, -12], [14, -10]], a: 17 },
+    m: { p: [[0, -4], [1, -12], [2, -3], [5, -11], [8, -12], [9, -3], [12, -11], [15, -12], [16, -3], [20, -1], [24, -7]], a: 25 },
+    c: { p: [[0, -6], [5, -12], [11, -12], [5, -9], [1, -5], [4, -1], [10, -2], [14, -7]], a: 16 },
+    h: { p: [[0, -6], [2, -16], [4, -24], [4, -12], [3, 0], [4, -8], [8, -12], [11, -9], [11, -3], [13, -1], [17, -6]], a: 19 }
+  };
+
+  let DPR = 1, lastF = 0, W = 0, H = 0, mode = 'idle', raf = 0, timers = [], rt = 0, t0 = 0, tw = 0, tEnd = 0, openAt = 0, GA = 1, auto = 0;
+  let A = { x: 0, y: 0 }, REST = { x: 0, y: 0 }, FAR = { x: 0, y: 0 }, dRest = 1, dEnd = 2, autoFrom = { x: 0, y: 0 };
+  const h = { x: 0, y: 0 };
+  let strands = [], seq = [];
+  window.letterOpen = false;
+
+  // Carta
+  $('para').textContent = LETTER.para;
+  LETTER.texto.forEach(t => { const p = document.createElement('p'); p.textContent = t; lb.appendChild(p); });
+  LETTER.firma.forEach(t => { const p = document.createElement('p'); p.className = 'sig'; p.textContent = t; lb.appendChild(p); });
+  const els = Array.from(lb.children).concat([$('cn'), $('song')]);
+
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const say = t => { step.style.opacity = 0; later(() => { step.textContent = t; step.style.opacity = t ? 1 : 0; }, 200); };
+  function setMode(m) {
+    mode = m;
+    hbtn.style.display = (m === 'tangled' || m === 'drag') ? 'block' : 'none';
+    tbtn.style.display = m === 'written' ? 'block' : 'none';
+  }
+
+  function fit() {
+    scroll.style.setProperty('--ph', Math.max(240, stage.clientHeight - 56) + 'px');
+    DPR = Math.min(devicePixelRatio || 1, 2); const dpr = DPR;
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    A = { x: W * 0.16, y: H * 0.14 }; REST = { x: W * 0.62, y: H * 0.55 }; FAR = { x: W * 0.86, y: H * 0.88 };
+    dRest = Math.hypot(REST.x - A.x, REST.y - A.y);
+    dEnd = Math.min(0.8 * Math.hypot(W - 60, H - 60), 0.95 * Math.hypot(FAR.x - A.x, FAR.y - A.y));
+    const q = Math.min(W, H) * 0.075;
+    strands = [
+      { A: A, E: h, f: 40, a: q, p: [1, 2, 3, 4, 5] },
+      { A: { x: W * 0.08, y: H * 0.88 }, E: { x: W * 0.92, y: H * 0.12 }, f: 36, a: q, p: [2, 4, 1, 3, 0] },
+      { A: { x: W * 0.06, y: H * 0.55 }, E: { x: W * 0.96, y: H * 0.7 }, f: 44, a: q, p: [5, 1, 2, 6, 3] },
+      { A: { x: W * 0.12, y: H * 0.97 }, E: { x: W * 0.95, y: H * 0.45 }, f: 38, a: q, p: [3, 6, 4, 1, 2] }
+    ];
+  }
+
+  // Un hilo enredado por toda la pantalla (tau = cuánto enredo queda)
+  function pts(S, tau, t) {
+    const o = [], n = 240, dx = S.E.x - S.A.x, dy = S.E.y - S.A.y, P = S.p, q = P[4] + t * 0.6;
+    for (let i = 0; i <= n; i++) {
+      const s = i / n, w = Math.sin(Math.PI * s) * tau;
+      o.push([
+        S.A.x + dx * s + w * (W * (0.30 * Math.sin(s * 3.1 + P[0]) + 0.12 * Math.sin(s * 5.3 + P[1])) + S.a * Math.sin(s * S.f + q)),
+        S.A.y + dy * s + w * (H * (0.26 * Math.cos(s * 2.7 + P[2]) + 0.10 * Math.cos(s * 6.1 + P[3])) + S.a * Math.cos(s * S.f + q))
+      ]);
+    }
+    return o;
+  }
+  function line(p, n, al, lw) {
+    n = Math.min(n === undefined ? p.length : n, p.length);
+    if (n < 2) return;
+    c.globalAlpha = al * GA; c.lineWidth = lw;
+    c.beginPath(); c.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < n; i++) c.lineTo(p[i][0], p[i][1]);
+    c.stroke();
+  }
+  function bead(p, t, a) {
+    const f = (t * 1.6) % 1;
+    c.shadowBlur = 16; c.globalAlpha = a * GA;
+    c.beginPath(); c.arc(p.x, p.y, 7, 0, 6.283); c.fill();
+    c.globalAlpha = a * GA * 0.5 * (1 - f); c.lineWidth = 2;
+    c.beginPath(); c.arc(p.x, p.y, 8 + 22 * f, 0, 6.283); c.stroke();
+    c.shadowBlur = 10;
+  }
+
+  // Spline para que el hilo escriba con curvas suaves
+  function spl(p, seg) {
+    const o = [], n = p.length;
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = p[Math.max(i - 1, 0)], p1 = p[i], p2 = p[i + 1], p3 = p[Math.min(i + 2, n - 1)];
+      for (let j = 0; j < seg; j++) {
+        const t = j / seg, t2 = t * t, t3 = t2 * t;
+        o.push([0, 1].map(d => 0.5 * (2 * p1[d] + (p2[d] - p0[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (3 * p1[d] - p0[d] - 3 * p2[d] + p3[d]) * t3)));
+      }
+    }
+    o.push(p[n - 1]);
+    return o;
+  }
+  function layout(str) {
+    let ox = 0; const main = [], extra = [];
+    for (const ch of str) {
+      if (ch === ' ') { ox += 14; continue; }
+      const g = GL[ch];
+      g.p.forEach(p => main.push([ox + p[0], p[1]]));
+      (g.x || []).forEach(s => extra.push(s.map(p => [ox + p[0], p[1]])));
+      ox += g.a;
+    }
+    return { main: main, extra: extra, w: ox };
+  }
+  function buildText() {
+    const L1 = layout('te quiero'), L2 = layout('mucho');
+    const sc = Math.min(0.84 * W / L1.w, 3.2, 0.42 * H / 84), by1 = H * 0.4, by2 = by1 + 50 * sc;
+    const conv = (L, y) => { const x0 = (W - L.w * sc) / 2; return p => [x0 + p[0] * sc, y + p[1] * sc]; };
+    const f1 = conv(L1, by1), f2 = conv(L2, by2);
+    const strokes = [spl(L1.main.map(f1), 8), spl(L2.main.map(f2), 8)];
+    L1.extra.forEach(s => strokes.push(spl(s.map(f1), 4)));
+    L2.extra.forEach(s => strokes.push(spl(s.map(f2), 4)));
+    const plen = p => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
+    const SP = reduce ? 8 : 1;
+    let cur = [h.x, h.y], tt = 0, bx1 = 1e9, by1b = 1e9, bx2 = -1e9, by2b = -1e9;
+    seq = [];
+    strokes.forEach(s => {
+      const a = s[0], trav = [];
+      for (let i = 0; i <= 16; i++) { const u = ease(i / 16); trav.push([mix(cur[0], a[0], u), mix(cur[1], a[1], u)]); }
+      const dt = Math.max(0.3, plen(trav) / 1100) / SP; seq.push({ pts: trav, draw: false, t0: tt, d: dt }); tt += dt;
+      const dd = Math.max(0.12, plen(s) / 300) / SP; seq.push({ pts: s, draw: true, t0: tt, d: dd }); tt += dd;
+      cur = s[s.length - 1];
+      s.forEach(p => { bx1 = Math.min(bx1, p[0]); bx2 = Math.max(bx2, p[0]); by1b = Math.min(by1b, p[1]); by2b = Math.max(by2b, p[1]); });
+    });
+    tEnd = tt;
+    const m = 26;
+    Object.assign(tbtn.style, { left: (bx1 - m) + 'px', top: (by1b - m) + 'px', width: (bx2 - bx1 + 2 * m) + 'px', height: (by2b - by1b + 2 * m) + 'px' });
+  }
+
+  const MSG = [
+    'mi amorcito, mi niñita, mami: cada vuelta de este hilo me trajo a ti',
+    'mi blanquita perico, mi babysita, mi cariño: contigo todo es más bonito',
+    'pa’ mi mujer preciosa: tu extremo del hilo ya es mi lugar favorito',
+    'mami, mi amor, mi niñita: aunque se enrede, siempre me regresa a ti'
+  ];
+  const TF = 'italic 500 16px "Cormorant Garamond", Georgia, serif';
+  let cw = [];
+  function prepText() {
+    c.font = TF;
+    cw = MSG.map(m => { const q = Array.from((m + '   ♥   ').repeat(14)); return { s: q, w: q.map(ch => c.measureText(ch).width + 1.2) }; });
+  }
+  // Mensaje tierno escrito a lo largo de cada hilo
+  function textOn(P, idx, al) {
+    const T = cw[idx];
+    if (!T || al <= 0) return;
+    const cum = [0];
+    for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    c.font = TF; c.globalAlpha = al * GA; c.fillStyle = '#ffe3e8'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowBlur = 4;
+    let d = 0, seg = 0;
+    for (let k = 0; k < T.s.length; k++) {
+      const mid = d + T.w[k] / 2; d += T.w[k];
+      if (mid > cum[P.length - 1]) break;
+      while (seg < P.length - 2 && cum[seg + 1] < mid) seg++;
+      if (T.s[k] === ' ') continue;
+      const a = P[seg], b = P[seg + 1], l = cum[seg + 1] - cum[seg] || 1, u = (mid - cum[seg]) / l;
+      const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, an = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const co = Math.cos(an) * DPR, si = Math.sin(an) * DPR;
+      c.setTransform(co, si, -si, co, x * DPR, y * DPR);
+      c.fillText(T.s[k], 0, -9);
+    }
+    c.setTransform(DPR, 0, 0, DPR, 0, 0); c.shadowBlur = 10;
+  }
+  // Hilos rojos y dorados entrelazados en el fondo, debajo del pergamino
+  function braid(x0, y0, x1, y1, amp, turns, t, wa, cols) {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, N = Math.max(40, Math.round(L / 5));
+    for (let k = 0; k < 2; k++) {
+      c.strokeStyle = cols[k];
+      for (let f = 0; f < 2; f++) {
+        c.globalAlpha = (f ? 0.95 : 0.3) * wa; c.beginPath();
+        for (let i = 0; i < N; i++) {
+          const s0 = i / N, s1 = (i + 1) / N, p0 = s0 * turns * 6.283 + t * 0.7 + k * Math.PI, p1 = s1 * turns * 6.283 + t * 0.7 + k * Math.PI;
+          if ((Math.cos((p0 + p1) / 2) > 0 ? 1 : 0) !== f) continue;
+          const a0 = Math.sin(p0) * amp, a1 = Math.sin(p1) * amp;
+          c.moveTo(x0 + dx * s0 + nx * a0, y0 + dy * s0 + ny * a0); c.lineTo(x0 + dx * s1 + nx * a1, y0 + dy * s1 + ny * a1);
+        }
+        c.stroke();
+      }
+    }
+  }
+  function weave(now, t) {
+    const wa = clamp((now - openAt - 400) / 1500, 0, 1);
+    if (wa <= 0) return;
+    c.lineWidth = 2.2; c.shadowBlur = 6;
+    const cols = ['#ff2a55', '#d4af37'];
+    braid(W * 0.018, H * 0.06, W * 0.018, H * 0.94, 6, 16, t, wa, cols);
+    braid(W * 0.982, H * 0.06, W * 0.982, H * 0.94, 6, 16, t, wa, cols);
+    braid(W * 0.06, H * 0.2, W * 0.94, H * 0.8, 18, 14, t, wa * 0.8, cols);
+    braid(W * 0.94, H * 0.22, W * 0.06, H * 0.78, 18, 14, t, wa * 0.8, ['#d4af37', '#ff2a55']);
+    braid(W * 0.04, H * 0.5, W * 0.96, H * 0.5, 14, 18, t, wa * 0.6, cols);
+  }
+  // Estrellas, besos y figuras chinas de amor en la interfaz (fuera del pergamino)
+  function scatter() {
+    const box = $('fx'), r = stage.getBoundingClientRect(), gl = ['✦', '★', '💋', '囍', '爱', '缘', '♥', '🏮', '✦', '💋', '♥', '★'];
+    box.innerHTML = '';
+    for (let n = 0, tries = 0; n < 34 && tries < 500; tries++) {
+      const x = Math.random() * (W - 26), y = Math.random() * (H - 26);
+      if (x > r.left - 26 && x < r.right && y > r.top - 20 && y < r.bottom + 10) continue;
+      const i = document.createElement('i'); i.textContent = gl[n % gl.length];
+      i.style.cssText = 'left:' + x + 'px;top:' + y + 'px;font-size:' + (14 + Math.random() * 16) + 'px;animation-delay:-' + (Math.random() * 3.4) + 's';
+      box.appendChild(i); n++;
+    }
+  }
+
+  function style() { c.strokeStyle = '#ff2a55'; c.fillStyle = '#ffd1da'; c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = '#ff2a55'; c.shadowBlur = 10; }
+  function lockStretch(now) { auto = 0; setMode('write'); say('pero nunca se rompe.'); tw = now; buildText(); }
+
+  function drawWrite(now, t) {
+    const e = (now - tw) / 1000;
+    if (mode === 'open') GA = 1 - clamp((now - openAt) / 1200, 0, 1);
+    const fade = 1 - clamp(e / 0.9, 0, 1);
+    if (fade > 0) strands.forEach((S, i) => { if (i) { const P = pts(S, 0, 0); line(P, undefined, 0.55 * fade, 1.6); textOn(P, i, 0.8 * fade); } });
+    c.shadowBlur = mode === 'written' ? 12 + 6 * Math.sin(t * 3) : 10;
+    let tip = [h.x, h.y];
+    seq.forEach(sg => {
+      const u = clamp((e - sg.t0) / sg.d, 0, 1);
+      if (u <= 0) return;
+      const n = Math.max(2, Math.ceil(u * (sg.pts.length - 1)) + 1);
+      if (sg.draw) line(sg.pts, n, 1, 3);
+      tip = sg.pts[Math.min(n, sg.pts.length) - 1];
+    });
+    const al = 1 - clamp((e - tEnd) / 1.2, 0, 1);
+    if (al > 0) {
+      const d = Math.hypot(tip[0] - A.x, tip[1] - A.y);
+      c.globalAlpha = al * GA; c.lineWidth = 2.6;
+      c.beginPath(); c.moveTo(A.x, A.y);
+      c.quadraticCurveTo((A.x + tip[0]) / 2, (A.y + tip[1]) / 2 + d * 0.1, tip[0], tip[1]); c.stroke();
+    }
+    if (e < tEnd) bead({ x: tip[0], y: tip[1] }, t, 1);
+    else if (mode === 'write') { setMode('written'); say('tócalo'); }
+  }
+
+  function loop(now) {
+    if (!window.letterOpen) return;
+    const t = (now - t0) / 1000;
+    if (mode === 'open' && now - lastF < (reduce ? 1000 : 33)) { raf = requestAnimationFrame(loop); return; }
+    lastF = now;
+    c.clearRect(0, 0, W, H); style();
+    if (mode === 'tangling' || mode === 'tangled' || mode === 'drag') {
+      let tau;
+      if (mode === 'tangling') {
+        tau = ease(Math.min(1, t / (reduce ? 0.01 : 3)));
+        if (tau >= 1) { setMode('tangled'); title.classList.remove('out'); say(''); }
+      } else {
+        if (mode === 'tangled') { h.x += (REST.x - h.x) * 0.12; h.y += (REST.y - h.y) * 0.12; }
+        if (auto) { const u = clamp((now - auto) / 1600, 0, 1); h.x = mix(autoFrom.x, FAR.x, ease(u)); h.y = mix(autoFrom.y, FAR.y, ease(u)); }
+        tau = 1 - clamp((Math.hypot(h.x - A.x, h.y - A.y) - dRest) / (dEnd - dRest), 0, 1);
+      }
+      strands.forEach((S, i) => { const P = pts(S, tau, t); line(P, undefined, i ? 0.55 : 1, i ? 1.6 : 2.6); textOn(P, i, i ? 0.8 : 0.95); });
+      if (mode !== 'tangling') bead(h, t, 1);
+      if (mode === 'drag' && tau <= 0.015) lockStretch(now);
+    } else if (mode === 'open') {
+      GA = 1 - clamp((now - openAt) / 1200, 0, 1);
+      if (GA > 0) drawWrite(now, t);
+      weave(now, t);
+    } else drawWrite(now, t);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function openScroll() {
+    if (mode !== 'written') return;
+    setMode('open'); openAt = performance.now(); scatter();
+    later(() => ov.classList.add('deco'), 500);
+    title.classList.add('out'); step.style.opacity = 0;
+    later(() => scroll.classList.add('show'), 500);
+    later(() => scroll.classList.add('open'), 1300);
+    later(() => els.forEach((e, i) => later(() => e.classList.add('in'), reduce ? 0 : i * 350)), 2300);
+    later(() => scroll.classList.add('read'), 3200);
+  }
+  function reset() {
+    cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
+    setMode('idle'); auto = 0; GA = 1; seq = []; tEnd = 0;
+    c.clearRect(0, 0, W, H);
+    title.classList.add('out'); step.textContent = ''; step.style.opacity = 0;
+    ov.classList.remove('deco'); scroll.classList.remove('show', 'open', 'read'); els.forEach(e => e.classList.remove('in')); inner.scrollTop = 0;
+  }
+  function close() { ov.classList.remove('on'); window.letterOpen = false; cancelAnimationFrame(raf); rt = setTimeout(reset, 900); }
+  window.openLetter = function () {
+    clearTimeout(rt); reset(); fit(); prepText(); h.x = REST.x; h.y = REST.y;
+    if (document.fonts && document.fonts.load) document.fonts.load('italic 500 16px "Cormorant Garamond"').then(prepText);
+    ov.classList.add('on'); window.letterOpen = true; setMode('tangling'); t0 = performance.now();
+    say('se enreda…'); raf = requestAnimationFrame(loop);
+  };
+
+  cv.addEventListener('pointerdown', e => {
+    if (mode !== 'tangled' || Math.hypot(e.clientX - h.x, e.clientY - h.y) > 46) return;
+    setMode('drag'); say('se estira…'); title.classList.add('out'); cv.setPointerCapture(e.pointerId); e.stopPropagation();
+  });
+  cv.addEventListener('pointermove', e => { if (mode === 'drag' && !auto) { h.x = clamp(e.clientX, 24, W - 24); h.y = clamp(e.clientY, 24, H - 24); } });
+  const release = () => { if (mode === 'drag' && !auto) { setMode('tangled'); title.classList.remove('out'); say(''); } };
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', release);
+  hbtn.addEventListener('click', () => {
+    if (mode !== 'tangled') return;
+    setMode('drag'); say('se estira…'); title.classList.add('out'); auto = performance.now(); autoFrom = { x: h.x, y: h.y };
+  });
+  tbtn.addEventListener('click', openScroll);
+  $('x').addEventListener('click', close);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && window.letterOpen) close(); });
+  addEventListener('resize', () => { fit(); if (mode === 'tangling' || mode === 'tangled') { h.x = REST.x; h.y = REST.y; } });
+  fit();
+})();
+</script>
+</body>
+</html>
